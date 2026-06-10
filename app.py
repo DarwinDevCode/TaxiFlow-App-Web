@@ -1,0 +1,14 @@
+import logging
+from app import create_app
+
+# ============ CONFIGURACIÓN DE LOGGING ============
+logging.basicConfig(
+    level=logging.INFO,
+    format='%(asctime)s - %(name)s - %(levelname)s - %(message)s'
+)
+
+# ============ CREAR APLICACIÓN FLASK ============
+app = create_app()
+
+if __name__ == "__main__":
+    app.run(host="0.0.0.0", port=5000, debug=app.config["DEBUG"])

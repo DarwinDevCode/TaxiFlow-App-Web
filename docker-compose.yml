@@ -1,54 +1,14 @@
 version: '3.8'
 
 services:
-  # Base de datos PostgreSQL
-  db:
-    image: postgres:15-alpine
-    container_name: taxiflow-db
-    environment:
-      POSTGRES_USER: admin1
-      POSTGRES_PASSWORD: password
-      POSTGRES_DB: taxiflow
+  mongodb:
+    image: mongo:latest
+    container_name: taxiflow_mongo
     ports:
-      - "5432:5432"
+      - "27017:27017"
     volumes:
-      - postgres_data:/var/lib/postgresql/data
-      - ./sql/init.sql:/docker-entrypoint-initdb.d/01-init.sql:ro
-      - ./sql/seed.sql:/docker-entrypoint-initdb.d/02-seed.sql:ro
-    healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U admin1 -d taxiflow"]
-      interval: 10s
-      timeout: 5s
-      retries: 5
-    networks:
-      - taxiflow-network
-
-  # Aplicación FastAPI
-  app:
-    build:
-      context: .
-      dockerfile: Dockerfile
-    container_name: taxiflow-app
-    environment:
-      DATABASE_URL: postgresql://admin1:password@db:5432/taxiflow
-      DEBUG: "True"
-      SECRET_KEY: "your-super-secret-key-change-in-production-12345"
-    ports:
-      - "8000:8000"
-    depends_on:
-      db:
-        condition: service_healthy
-    volumes:
-      - .:/app
-      - /app/__pycache__
-    networks:
-      - taxiflow-network
-    command: uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload
+      - mongo_data:/data/db
+    restart: unless-stopped
 
 volumes:
-  postgres_data:
-
-networks:
-  taxiflow-network:
-    driver: bridge
-
+  mongo_data:

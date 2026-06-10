@@ -6,60 +6,69 @@
     <title>TaxiFlow - Iniciar Sesión</title>
 
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
-    <link rel="stylesheet" href="{{ url_for('static', path='/css/login.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css') }}">
+    <style>
+        body.login-page {
+            background-color: #f4f6f9;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            height: 100vh;
+            margin: 0;
+        }
+        .login-card {
+            background: white;
+            padding: 2rem;
+            border-radius: 10px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            width: 100%;
+            max-width: 400px;
+        }
+    </style>
 </head>
 <body class="login-page">
-    <div class="login-container">
-        <div class="login-card">
-            <div class="login-header">
-                <h1>🚖 TaxiFlow</h1>
-                <p class="text-muted">Sistema de Gestión Operacional de Viajes en Taxi</p>
+    <div class="login-card">
+        <div class="text-center mb-4">
+            <h1>🚖 TaxiFlow</h1>
+            <p class="text-muted">Inicia sesión con tu cuenta de PocketBase</p>
+        </div>
+
+        <form id="loginForm">
+            <div class="mb-3">
+                <label for="username" class="form-label">Usuario o Email</label>
+                <input
+                    type="text"
+                    class="form-control"
+                    id="username"
+                    required
+                    placeholder="ej: admin / admin@taxiflow.local"
+                >
             </div>
 
-            <form id="loginForm" method="POST">
-                <div class="mb-3">
-                    <label for="username" class="form-label">Usuario</label>
-                    <input
-                        type="text"
-                        class="form-control"
-                        id="username"
-                        name="username"
-                        placeholder="Ingrese su usuario"
-                        required
-                    >
-                </div>
-
-                <div class="mb-3">
-                    <label for="password" class="form-label">Contraseña</label>
-                    <input
-                        type="password"
-                        class="form-control"
-                        id="password"
-                        name="password"
-                        placeholder="Ingrese su contraseña"
-                        required
-                    >
-                </div>
-
-                <div id="error-message" class="alert alert-danger" role="alert" style="display: none;"></div>
-                <div id="loading-spinner" style="display: none;">
-                    <div class="spinner-border text-primary" role="status">
-                        <span class="visually-hidden">Autenticando...</span>
-                    </div>
-                </div>
-
-                <button type="submit" class="btn btn-primary w-100 mb-3">Iniciar Sesión</button>
-            </form>
-
-            <div class="login-footer">
-                <small class="text-muted">
-                    TaxiFlow v0.1.0 | Usuarios de prueba disponibles
-                </small>
+            <div class="mb-3">
+                <label for="password" class="form-label">Contraseña</label>
+                <input
+                    type="password"
+                    class="form-control"
+                    id="password"
+                    required
+                    placeholder="Tu contraseña"
+                >
             </div>
+
+            <div id="error-message" class="alert alert-danger d-none" role="alert"></div>
+            
+            <button type="submit" id="loginBtn" class="btn btn-primary w-100">
+                <span id="loginSpinner" class="spinner-border spinner-border-sm d-none" role="status" aria-hidden="true"></span>
+                Iniciar Sesión
+            </button>
+        </form>
+
+        <div class="text-center mt-3">
+            <small class="text-muted">TaxiFlow v0.2.0 | RBAC Powered by PocketBase</small>
         </div>
     </div>
 
-    <script src="{{ url_for('static', path='/js/login.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/login.js') }}"></script>
 </body>
 </html>
-

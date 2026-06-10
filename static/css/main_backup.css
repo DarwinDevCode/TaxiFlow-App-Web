@@ -1,0 +1,186 @@
+:root {
+    --primary-color: #0d6efd;
+    --secondary-color: #6c757d;
+    --success-color: #198754;
+    --danger-color: #dc3545;
+    --warning-color: #ffc107;
+    --info-color: #0dcaf0;
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    background-color: #f5f7fa;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    color: #212529;
+}
+
+/* ============ NAVBAR ============ */
+
+.navbar {
+    background: linear-gradient(135deg, var(--primary-color) 0%, #0b5ed7 100%);
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+}
+
+.navbar-brand {
+    font-weight: bold;
+    font-size: 1.5rem;
+}
+
+/* ============ SIDEBAR ============ */
+
+.sidebar {
+    border-right: 1px solid #dee2e6;
+    min-height: 100vh;
+}
+
+.nav-link {
+    color: #495057;
+    text-decoration: none;
+    transition: all 0.3s ease;
+    padding: 10px 15px;
+    border-radius: 5px;
+}
+
+.nav-link:hover {
+    background-color: #f8f9fa;
+    color: var(--primary-color);
+}
+
+.nav-link.active {
+    background-color: #e7f1ff;
+    color: var(--primary-color);
+    font-weight: 500;
+}
+
+/* ============ CARDS ============ */
+
+.card {
+    border: none;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+    border-radius: 8px;
+    transition: all 0.3s ease;
+}
+
+.card:hover {
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+}
+
+.card-header {
+    background-color: #f8f9fa;
+    border-bottom: 1px solid #dee2e6;
+    border-radius: 8px 8px 0 0;
+    padding: 1.5rem;
+}
+
+/* ============ KPI CARDS ============ */
+
+.kpi-card {
+    background: linear-gradient(135deg, #f8f9fa 0%, #fff 100%);
+    border-top: 3px solid var(--primary-color);
+}
+
+.kpi-card .card-value {
+    color: var(--primary-color);
+    font-weight: bold;
+    margin: 15px 0;
+    font-size: 1.8rem;
+}
+
+/* ============ BOTONES ============ */
+
+.btn {
+    border-radius: 5px;
+    font-weight: 500;
+    transition: all 0.3s ease;
+}
+
+.btn-primary {
+    background-color: var(--primary-color);
+    border-color: var(--primary-color);
+}
+
+.btn-primary:hover {
+    background-color: #0b5ed7;
+    border-color: #0b5ed7;
+    box-shadow: 0 4px 8px rgba(13, 110, 253, 0.3);
+}
+
+/* ============ TABLAS ============ */
+
+.table {
+    margin-bottom: 0;
+}
+
+.table thead th {
+    background-color: #f8f9fa;
+    border-bottom: 2px solid #dee2e6;
+    font-weight: 600;
+    color: #495057;
+}
+
+.table tbody tr:hover {
+    background-color: #f8f9fa;
+}
+
+/* ============ FORMULARIOS ============ */
+
+.form-control,
+.form-select {
+    border-radius: 5px;
+    border: 1px solid #dee2e6;
+    padding: 10px 15px;
+    transition: all 0.3s ease;
+}
+
+.form-control:focus,
+.form-select:focus {
+    border-color: var(--primary-color);
+    box-shadow: 0 0 0 0.2rem rgba(13, 110, 253, 0.25);
+}
+
+.form-label {
+    font-weight: 500;
+    color: #212529;
+    margin-bottom: 8px;
+}
+
+/* ============ ALERTAS ============ */
+
+.alert {
+    border-radius: 5px;
+    border: none;
+}
+
+/* ============ PAGE HEADER ============ */
+
+.page-header {
+    margin-bottom: 30px;
+}
+
+.page-header h1 {
+    font-weight: bold;
+    color: #212529;
+    margin-bottom: 5px;
+}
+
+/* ============ RESPONSIVE ============ */
+
+@media (max-width: 768px) {
+    .sidebar {
+        display: none;
+    }
+
+    main {
+        padding: 20px 10px;
+    }
+
+    .kpi-card .card-value {
+        font-size: 1.3rem;
+    }
+}
+

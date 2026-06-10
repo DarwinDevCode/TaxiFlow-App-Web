@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TaxiFlow ETL & Dashboard</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css') }}">
+</head>
+<body>
+    <nav class="navbar navbar-expand-lg navbar-dark bg-dark">
+        <div class="container">
+            <a class="navbar-brand" href="/">🚖 TaxiFlow</a>
+            <div class="collapse navbar-collapse">
+                <ul class="navbar-nav me-auto" id="dynamicNav">
+                    <li class="nav-item"><a class="nav-link view-link active" href="#" data-view="etlView">ETL</a></li>
+                    <!-- Enlaces inyectados vía JS según rol -->
+                </ul>
+                <div class="d-flex align-items-center">
+                    <span class="text-light me-3" id="userGreeting"></span>
+                    <button class="btn btn-outline-light btn-sm d-none" id="btnLogout">Cerrar Sesión</button>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container mt-5" id="mainContent">
+        <!-- ETL VIEW -->
+        <div class="view-section" id="etlView">
+            <div class="row">
+                <div class="col-md-8 offset-md-2">
+                    <div class="card shadow">
+                        <div class="card-header bg-primary text-white">
+                            <h4 class="mb-0">Pipeline ETL (Sprint 0)</h4>
+                        </div>
+                        <div class="card-body">
+                            <p>Ejecuta el pipeline para extraer datos de PocketBase, transformarlos al modelo estrella y cargarlos en MongoDB.</p>
+                            
+                            <div class="text-center mb-4">
+                                <button id="btnRunETL" class="btn btn-lg btn-success">
+                                    <span id="spinnerETL" class="spinner-border spinner-border-sm d-none" role="status" aria-hidden="true"></span>
+                                    Ejecutar Pipeline ETL
+                                </button>
+                            </div>
+
+                            <div id="etlResults" class="d-none">
+                                <h5>Resultados de la Carga:</h5>
+                                <ul class="list-group" id="etlResultList">
+                                </ul>
+                            </div>
+
+                            <div id="etlAlert" class="alert d-none mt-3" role="alert"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- VIAJES VIEW -->
+        <div class="view-section d-none" id="viajesView">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h2>Gestión de Viajes</h2>
+                <button class="btn btn-primary" id="btnNuevoViaje" data-bs-toggle="modal" data-bs-target="#viajeModal">
+                    <i class="bi bi-plus-lg"></i> Nuevo Viaje Manual
+                </button>
+            </div>
+            
+            <div class="card shadow mb-4">
+                <div class="card-body">
+                    <form id="filterForm" class="row g-3">
+                        <div class="col-md-3">
+                            <label class="form-label">Estado</label>
+                            <select class="form-select" id="filterEstado">
+                                <option value="">Todos</option>
+                                <option value="COMPLETED">Completados</option>
+                                <option value="CANCELLED">Cancelados</option>
+                            </select>
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label">Fecha Inicio</label>
+                            <input type="date" class="form-control" id="filterFechaInicio">
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label">Fecha Fin</label>
+                            <input type="date" class="form-control" id="filterFechaFin">
+                        </div>
+                        <div class="col-md-3 d-flex align-items-end">
+                            <button type="submit" class="btn btn-secondary w-100">Filtrar</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <div class="card shadow">
+                <div class="table-responsive">
+                    <table class="table table-hover mb-0">
+                        <thead class="table-dark">
+                            <tr>
+                                <th>Fecha/Hora</th>
+                                <th>Origen</th>
+                                <th>Destino</th>
+                                <th>Tarifa</th>
+                                <th>Pago</th>
+                                <th>Estado</th>
+                                <th>Acciones</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tablaViajes">
+                            <!-- Inyectado por JS -->
+                        </tbody>
+                    </table>
+                </div>
+                <div class="card-footer d-flex justify-content-between align-items-center">
+                    <span id="viajesCount">Mostrando 0 viajes</span>
+                    <nav>
+                        <ul class="pagination mb-0" id="viajesPagination">
+                        </ul>
+                    </nav>
+                </div>
+            </div>
+        </div>
+
+        <!-- PAGOS VIEW -->
+        <div class="view-section d-none" id="pagosView">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h2>Caja y Pagos</h2>
+            </div>
+            
+            <div class="card shadow">
+                <div class="table-responsive">
+                    <table class="table table-hover mb-0">
+                        <thead class="table-dark">
+                            <tr>
+                                <th>ID Viaje (Corto)</th>
+                                <th>Fecha</th>
+                                <th>Tarifa Base</th>
+                                <th>Propinas</th>
+                                <th>Imp. y Peajes</th>
+                                <th>Total Amount</th>
+                                <th>Método</th>
+                                <th>Estado Pago</th>
+                                <th>Acciones</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tablaPagos">
+                            <!-- Inyectado por JS -->
+                        </tbody>
+                    </table>
+                </div>
+                <div class="card-footer d-flex justify-content-between align-items-center">
+                    <span id="pagosCount">Mostrando 0 pagos</span>
+                    <nav>
+                        <ul class="pagination mb-0" id="pagosPagination">
+                        </ul>
+                    </nav>
+                </div>
+            </div>
+        </div>
+
+        <!-- ANALÍTICA VIEW -->
+        <div class="view-section d-none" id="analiticaView">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h2>Dashboard Analítico</h2>
+                <button class="btn btn-primary" onclick="cargarAnalitica()">
+                    <i class="bi bi-arrow-clockwise"></i> Actualizar Datos
+                </button>
+            </div>
+            
+            <!-- KPIs -->
+            <div class="row mb-4">
+                <div class="col-md-3">
+                    <div class="card text-white bg-primary shadow h-100">
+                        <div class="card-body">
+                            <h5 class="card-title">Total Viajes</h5>
+                            <h3 class="card-text" id="kpiViajes">0</h3>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="card text-white bg-success shadow h-100">
+                        <div class="card-body">
+                            <h5 class="card-title">Total Ingresos</h5>
+                            <h3 class="card-text" id="kpiIngresos">$0.00</h3>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="card text-white bg-info shadow h-100">
+                        <div class="card-body">
+                            <h5 class="card-title">Tasa Completados</h5>
+                            <h3 class="card-text" id="kpiTasa">0%</h3>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="card text-white bg-warning shadow h-100">
+                        <div class="card-body">
+                            <h5 class="card-title">Promedio Tarifa</h5>
+                            <h3 class="card-text" id="kpiPromedio">$0.00</h3>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Gráficos -->
+            <div class="row">
+                <div class="col-md-6 mb-4">
+                    <div class="card shadow">
+                        <div class="card-header bg-dark text-white">
+                            Top 10 Zonas (Pickups)
+                        </div>
+                        <div class="card-body">
+                            <canvas id="chartZonas"></canvas>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-6 mb-4">
+                    <div class="card shadow">
+                        <div class="card-header bg-dark text-white">
+                            Demanda por Franja Horaria
+                        </div>
+                        <div class="card-body">
+                            <canvas id="chartHorarios"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- REPORTES VIEW -->
+        <div class="view-section d-none" id="reportesView">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h2>Reportes y Exportaciones</h2>
+                <button class="btn btn-success" id="btnExportarCSV">
+                    <i class="bi bi-file-earmark-spreadsheet"></i> Descargar CSV
+                </button>
+            </div>
+            
+            <div class="card shadow mb-4">
+                <div class="card-body">
+                    <form id="reporteFilterForm" class="row g-3">
+                        <div class="col-md-4">
+                            <label class="form-label">Fecha Inicio</label>
+                            <input type="date" class="form-control" id="reporteFechaInicio">
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">Fecha Fin</label>
+                            <input type="date" class="form-control" id="reporteFechaFin">
+                        </div>
+                        <div class="col-md-4 d-flex align-items-end">
+                            <button type="submit" class="btn btn-secondary w-100">Generar Reporte</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <div class="card shadow">
+                <div class="card-header bg-dark text-white">
+                    Resumen de Ingresos por Día
+                </div>
+                <div class="table-responsive">
+                    <table class="table table-hover mb-0">
+                        <thead class="table-light">
+                            <tr>
+                                <th>Fecha</th>
+                                <th>Total Viajes</th>
+                                <th>Ingresos Base</th>
+                                <th>Propinas</th>
+                                <th>Imp. y Peajes</th>
+                                <th>Total Bruto</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tablaReportes">
+                            <!-- Inyectado por JS -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Nuevo Viaje -->
+    <div class="modal fade" id="viajeModal" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Registrar Nuevo Viaje</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="nuevoViajeForm">
+                        <div class="mb-3">
+                            <label class="form-label">Fecha y Hora de Recogida</label>
+                            <input type="datetime-local" class="form-control" id="formPickup" required>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Tarifa Total ($)</label>
+                            <input type="number" step="0.01" class="form-control" id="formTotal" required>
+                        </div>
+                        <!-- Resto de campos simplificados para la demo -->
+                        <input type="hidden" id="formPickupZone" value="1">
+                        <input type="hidden" id="formDropoffZone" value="1">
+                        <button type="submit" class="btn btn-primary w-100">Guardar Viaje</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Procesar Pago -->
+    <div class="modal fade" id="pagoModal" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Procesar Pago</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="procesarPagoForm">
+                        <input type="hidden" id="formPagoViajeId">
+                        <div class="mb-3">
+                            <label class="form-label">Método de Pago</label>
+                            <select class="form-select" id="formPagoMetodo">
+                                <option value="1">Credit card</option>
+                                <option value="2">Cash</option>
+                                <option value="3">No charge</option>
+                            </select>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Propina a agregar ($)</label>
+                            <input type="number" step="0.01" class="form-control" id="formPagoPropina" value="0.00" required>
+                        </div>
+                        <button type="submit" class="btn btn-success w-100">Confirmar Pago</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Recibo -->
+    <div class="modal fade" id="reciboModal" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header bg-dark text-white">
+                    <h5 class="modal-title">Recibo de Viaje</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body" id="reciboContenido" style="font-family: monospace; white-space: pre-wrap;">
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/viajes.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/pagos.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/analitica.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/reportes.js') }}"></script>
+</body>
+</html>
